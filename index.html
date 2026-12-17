@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="vi">
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>300 Bài Code Thiếu Nhi - Python Local</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .brand span.badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .status-pill.ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .status-pill.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: var(--surface-alt); }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    button.success:hover { background: #15803d; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr 1.15fr;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-header input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .sidebar-header input:focus { border-color: var(--primary); }
+
+    .problem-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .problem-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+    }
+    .problem-item:hover { background: var(--surface-alt); }
+    .problem-item.active {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .problem-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .problem-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .problem-level {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Problem panel */
+    .panel-problem {
+      padding: 18px 20px;
+      overflow-y: auto;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card h2 { font-size: 1.2rem; margin-bottom: 6px; }
+    .card h3 { font-size: 0.95rem; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 0.92rem; line-height: 1.6; color: #334155; }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      align-items: center;
+    }
+    .toggle-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .tc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+    .tc-table th, .tc-table td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .tc-table th { background: var(--surface-alt); font-weight: 600; }
+    .tc-pre {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .tc-pass { background: #f0fdf4; color: #166534; }
+    .tc-fail { background: #fef2f2; color: #991b1b; }
+
+    /* Editor panel */
+    .panel-editor {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--code-bg);
+    }
+
+    .editor-toolbar {
+      background: #1e293b;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #334155;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+    }
+
+    .editor-wrap {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .line-numbers {
+      width: 46px;
+      background: #0b1120;
+      color: #64748b;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 12px 8px;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      border-right: 1px solid #1e293b;
+    }
+
+    textarea#code-editor {
+      flex: 1;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .console-area {
+      height: 185px;
+      background: #020617;
+      border-top: 1px solid #334155;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .console-header {
+      padding: 6px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .console-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      overflow: hidden;
+    }
+
+    .stdin-box {
+      border-right: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 10px;
+    }
+    .stdin-box label { font-size: 0.72rem; color: #94a3b8; margin-bottom: 4px; }
+    .stdin-box textarea {
+      flex: 1;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      resize: none;
+      outline: none;
+    }
+
+    .stdout-box {
+      padding: 8px 12px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin-bottom: 10px; }
+    .modal textarea, .modal input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+    .tc-edit-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: start;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      🐍 300 Bài Code Thiếu Nhi
+      <span class="badge">Python Local (3.15)</span>
+    </div>
+    <div class="status-bar">
+      <span id="server-status" class="status-pill">Đang kiểm tra server...</span>
+      <button onclick="checkServer()">🔄 Thử kết nối lại</button>
+      <button onclick="openModal('modal-guide')">❓ Hướng dẫn server</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="sidebar-header">
+        <input id="search-input" type="text" placeholder="🔍 Tìm bài tập..." oninput="renderProblemList()" />
+        <button class="primary" onclick="openModal('modal-add')">➕ Thêm bài tập mới</button>
+      </div>
+      <div class="problem-list" id="problem-list"></div>
+    </aside>
+
+    <section class="panel-problem">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <h2 id="prob-title">Chọn một bài tập</h2>
+          <span id="prob-level" style="font-size:0.78rem;color:#475569;background:#f1f5f9;padding:3px 8px;border-radius:999px;"></span>
+        </div>
+        <p id="prob-desc"></p>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button onclick="toggleBox('hint-box')">💡 Gợi ý</button>
+          <button onclick="toggleBox('sol-box')">👀 Đáp án mẫu</button>
+        </div>
+        <div id="hint-box" style="display:none;margin-top:10px;padding:10px;background:#fefce8;border:1px solid #fef08a;border-radius:8px;font-size:0.86rem;"></div>
+        <div id="sol-box" style="display:none;margin-top:10px;padding:10px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-size:0.84rem;">
+          <pre id="sol-code" class="tc-pre"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;">🧪 Kiểm thử (Test Cases)</h3>
+          <button onclick="openEditTC()">✏️ Sửa Test Case</button>
+        </div>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="opt-trim" checked /> Bỏ qua khoảng trắng thừa</label>
+          <label><input type="checkbox" id="opt-case" /> Không phân biệt HOA-thường</label>
+        </div>
+        <div id="tc-summary" style="margin-top:8px;font-size:0.85rem;font-weight:600;"></div>
+        <table class="tc-table">
+          <thead>
+            <tr>
+              <th style="width:28%">Input (stdin)</th>
+              <th style="width:30%">Mong đợi</th>
+              <th style="width:30%">Thực tế</th>
+              <th style="width:12%">KQ</th>
+            </tr>
+          </thead>
+          <tbody id="tc-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel-editor">
+      <div class="editor-toolbar">
+        <span>main.py — Tự động thụt dòng (Tab = 4 dấu cách)</span>
+        <div style="display:flex;gap:8px;">
+          <button onclick="resetCode()">↺ Khôi phục</button>
+          <button class="primary" onclick="runOnce()">▶ Chạy thử</button>
+          <button class="success" onclick="runTests()">✅ Chấm bài</button>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <div class="line-numbers" id="line-numbers">1</div>
+        <textarea id="code-editor" spellcheck="false" placeholder="# Viết code Python của bạn tại đây..."></textarea>
+      </div>
+      <div class="console-area">
+        <div class="console-header">
+          <span>Console / Kết quả chạy thử</span>
+          <span id="run-time"></span>
+        </div>
+        <div class="console-body">
+          <div class="stdin-box">
+            <label>Dữ liệu nhập (input):</label>
+            <textarea id="stdin-input" placeholder="Nhập dữ liệu cho input()..."></textarea>
+          </div>
+          <div class="stdout-box" id="stdout-output">Nhấn "▶ Chạy thử" để xem kết quả.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Hướng dẫn -->
+  <div class="modal-backdrop" id="modal-guide" onclick="closeOnBackdrop(event, 'modal-guide')">
+    <div class="modal">
+      <h3>Hướng dẫn chạy Python trên máy (python_server.py)</h3>
+      <p style="font-size:0.9rem;line-height:1.6;margin-bottom:10px;">
+        1. Đặt <code>index.html</code> và <code>python_server.py</code> vào cùng 1 thư mục.<br />
+        2. Mở <b>cmd</b> tại thư mục đó và gõ: <code>python python_server.py</code>.<br />
+        3. Giữ nguyên cửa sổ cmd màu đen rồi nhấp đúp mở <code>index.html</code>.<br />
+        4. Web sẽ kết nối tới <code>http://127.0.0.1:8001/run</code>.
+      </p>
+      <button class="primary" onclick="closeModal('modal-guide')">Đã hiểu</button>
+    </div>
+  </div>
+
+  <!-- Modal Sửa Test Case -->
+  <div class="modal-backdrop" id="modal-tc" onclick="closeOnBackdrop(event, 'modal-tc')">
+    <div class="modal">
+      <h3>✏️ Chỉnh sửa Test Case</h3>
+      <div id="tc-edit-container"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:space-between;">
+        <button onclick="addEditTCRow('', '')">➕ Thêm dòng Test</button>
+        <div style="display:flex;gap:8px;">
+          <button onclick="closeModal('modal-tc')">Hủy</button>
+          <button class="success" onclick="saveEditTC()">Lưu Test Cases</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm bài tập -->
+  <div class="modal-backdrop" id="modal-add" onclick="closeOnBackdrop(event, 'modal-add')">
+    <div class="modal">
+      <h3>➕ Thêm bài tập mới</h3>
+      <label style="font-size:0.85rem;">Tên bài tập:<input id="new-title" type="text" placeholder="Ví dụ: Tính chu vi hình tròn" /></label>
+      <label style="font-size:0.85rem;display:block;margin-top:8px;">Cấp độ:<input id="new-level" type="text" value="Tự thêm" /></label>
+      <label style="font-size:0.85rem;display:block;margin-top:8px;">Đề bài:<textarea id="new-desc" rows="3"></textarea></label>
+      <label style="font-size:0.85rem;display:block;margin-top:8px;">Gợi ý:<input id="new-hint" type="text" /></label>
+      <label style="font-size:0.85rem;display:block;margin-top:8px;">Đáp án mẫu:<textarea id="new-sol" rows="3"></textarea></label>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;">
+        <button onclick="closeModal('modal-add')">Hủy</button>
+        <button class="primary" onclick="saveNewProblem()">Thêm bài</button>
+      </div>
+    </div>
+  </div>
+<script src="problems.js"></script>
+  <script>
+    const DEFAULT_PROBLEMS = [
+      { id: 1, level: "Cấp 1 - In ấn", title: "Xin chào Python", desc: "In ra dòng chữ: Xin chao Python!", hint: "Dùng lệnh print().", starter: "print('')\n", solution: "print('Xin chao Python!')", tests: [{ input: "", expected: "Xin chao Python!" }] },
+      { id: 2, level: "Cấp 1 - In ấn", title: "Chào tên bạn", desc: "Nhập vào tên từ bàn phím và in ra: Xin chao <tên>", hint: "Dùng input() và print('Xin chao', name).", starter: "ten = input()\n", solution: "ten = input()\nprint('Xin chao', ten)", tests: [{ input: "An", expected: "Xin chao An" }, { input: "Binh", expected: "Xin chao Binh" }] },
+      { id: 3, level: "Cấp 2 - Tính toán", title: "Tổng hai số nguyên", desc: "Nhập 2 số nguyên a, b (mỗi số trên 1 dòng). In ra tổng a + b.", hint: "Dùng int(input()).", starter: "a = int(input())\nb = int(input())\n", solution: "a = int(input())\nb = int(input())\nprint(a + b)", tests: [{ input: "3\n5", expected: "8" }, { input: "-2\n10", expected: "8" }] },
+      { id: 4, level: "Cấp 2 - Tính toán", title: "Diện tích hình chữ nhật", desc: "Nhập chiều dài và chiều rộng (mỗi số 1 dòng). In ra diện tích.", hint: "Diện tích = dài * rộng.", starter: "dai = int(input())\nrong = int(input())\n", solution: "dai = int(input())\nrong = int(input())\nprint(dai * rong)", tests: [{ input: "4\n5", expected: "20" }, { input: "7\n3", expected: "21" }] },
+      { id: 5, level: "Cấp 3 - Điều kiện", title: "Chẵn hay Lẻ", desc: "Nhập số nguyên n. In ra 'Chan' nếu n chẵn, ngược lại in 'Le'.", hint: "Kiểm tra n % 2 == 0.", starter: "n = int(input())\nif n % 2 == 0:\n    print('Chan')\nelse:\n    print('Le')\n", solution: "n = int(input())\nif n % 2 == 0:\n    print('Chan')\nelse:\n    print('Le')", tests: [{ input: "4", expected: "Chan" }, { input: "7", expected: "Le" }] },
+      { id: 6, level: "Cấp 3 - Điều kiện", title: "Số lớn nhất trong 2 số", desc: "Nhập 2 số nguyên a, b (mỗi số 1 dòng). In ra số lớn hơn.", hint: "Dùng if a > b hoặc hàm max(a, b).", starter: "a = int(input())\nb = int(input())\n", solution: "a = int(input())\nb = int(input())\nprint(max(a, b))", tests: [{ input: "10\n25", expected: "25" }, { input: "9\n3", expected: "9" }] },
+      { id: 7, level: "Cấp 4 - Vòng lặp", title: "In từ 1 đến N", desc: "Nhập số nguyên dương N. In các số từ 1 đến N, mỗi số trên 1 dòng.", hint: "Dùng for i in range(1, n + 1):", starter: "n = int(input())\nfor i in range(1, n + 1):\n    print(i)\n", solution: "n = int(input())\nfor i in range(1, n + 1):\n    print(i)", tests: [{ input: "3", expected: "1\n2\n3" }, { input: "5", expected: "1\n2\n3\n4\n5" }] },
+      { id: 8, level: "Cấp 4 - Vòng lặp", title: "Tổng từ 1 đến N", desc: "Nhập số nguyên dương N. Tính tổng 1 + 2 + ... + N.", hint: "Khởi tạo s = 0 rồi cộng dồn trong vòng lặp.", starter: "n = int(input())\ns = 0\n", solution: "n = int(input())\ns = 0\nfor i in range(1, n + 1):\n    s += i\nprint(s)", tests: [{ input: "5", expected: "15" }, { input: "10", expected: "55" }] },
+      { id: 9, level: "Cấp 5 - Chuỗi & List", title: "Đếm độ dài chuỗi", desc: "Nhập một chuỗi bất kỳ. In ra số ký tự của chuỗi đó.", hint: "Dùng hàm len().", starter: "s = input()\n", solution: "s = input()\nprint(len(s))", tests: [{ input: "Python", expected: "6" }, { input: "Xin chao", expected: "8" }] },
+      { id: 10, level: "Cấp 5 - Chuỗi & List", title: "Đảo ngược chuỗi", desc: "Nhập một chuỗi và in ra chuỗi đảo ngược.", hint: "Dùng slicing s[::-1].", starter: "s = input()\n", solution: "s = input()\nprint(s[::-1])", tests: [{ input: "abc", expected: "cba" }, { input: "12345", expected: "54321" }] },
+      { id: 11, level: "Cấp 4 - Vòng lặp", title: "006 - In bảng cửu chương", desc: "Viết chương trình in bảng cửu chương từ 1 đến 10. Định dạng: 'Bảng cửu chương i:', theo sau là các dòng 'i x j = kq' và 1 dòng trống giữa các bảng.", hint: "Dùng 2 vòng lặp for i in range(1, 11) và for j in range(1, 11) kết hợp f-string.", starter: "for i in range(1, 11):\n    # Viết tiếp vòng lặp j ở đây\n    pass\n", solution: "for i in range(1, 11):\n    print(f'Bảng cửu chương {i}:')\n    for j in range(1, 11):\n        print(f'{i} x {j} = {i * j}')\n    print()", tests: [{ input: "", expected: "Bảng cửu chương 1:\n1 x 1 = 1\n1 x 2 = 2\n1 x 3 = 3\n1 x 4 = 4\n1 x 5 = 5\n1 x 6 = 6\n1 x 7 = 7\n1 x 8 = 8\n1 x 9 = 9\n1 x 10 = 10" }] },
+      { id: 12, level: "Cấp 3 - Điều kiện", title: "007 - Kiểm tra năm nhuận", desc: "Nhập vào một năm (số nguyên). Kiểm tra xem năm đó có phải năm nhuận hay không. (Chia hết cho 4 và không chia hết cho 100, hoặc chia hết cho 400).", hint: "Dùng điều kiện: (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0).", starter: "year = int(input())\n", solution: "year = int(input())\nif (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0):\n    print(f'Năm {year} là năm nhuận.')\nelse:\n    print(f'Năm {year} không phải là năm nhuận.')", tests: [{ input: "2024", expected: "Năm 2024 là năm nhuận." }, { input: "1900", expected: "Năm 1900 không phải là năm nhuận." }, { input: "2000", expected: "Năm 2000 là năm nhuận." }, { input: "2023", expected: "Năm 2023 không phải là năm nhuận." }] },
+      { id: 13, level: "Cấp 5 - Chuỗi & List", title: "008 - Đếm số chẵn và lẻ", desc: "Nhập một danh sách các số nguyên cách nhau bằng dấu cách. In ra số lượng số chẵn và số lượng số lẻ.", hint: "Dùng input().split() để tách chuỗi và list comprehension [int(num) for num in input().split()].", starter: "numbers = [int(x) for x in input().split()]\n", solution: "numbers = [int(x) for x in input().split()]\neven_count = 0\nodd_count = 0\nfor num in numbers:\n    if num % 2 == 0:\n        even_count += 1\n    else:\n        odd_count += 1\nprint(f'Số lượng số chẵn: {even_count}')\nprint(f'Số lượng số lẻ: {odd_count}')", tests: [{ input: "1 2 3 4 5 6", expected: "Số lượng số chẵn: 3\nSố lượng số lẻ: 3" }, { input: "10 15 20 25 30", expected: "Số lượng số chẵn: 3\nSố lượng số lẻ: 2" }] },
+      { id: 14, level: "Cấp 4 - Vòng lặp", title: "009 - Số nguyên tố từ 1 đến 100", desc: "Viết chương trình in tất cả các số nguyên tố từ 1 đến 100 trên cùng một dòng, cách nhau bởi một dấu cách.", hint: "Viết hàm is_prime(n) kiểm tra ước từ 2 đến int(n**0.5) + 1 và dùng print(number, end=' ').", starter: "def is_prime(n):\n    if n <= 1:\n        return False\n    # Viết tiếp ở đây\n", solution: "def is_prime(n):\n    if n <= 1:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\nfor number in range(1, 101):\n    if is_prime(number):\n        print(number, end=' ')", tests: [{ input: "", expected: "2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97" }] },
+      { id: 15, level: "Cấp 4 - Vòng lặp", title: "010 - Tìm USCLN của hai số", desc: "Nhập 2 số nguyên a và b (mỗi số trên 1 dòng). Dùng thuật toán Euclid để tìm và in ra ước số chung lớn nhất (USCLN).", hint: "Dùng vòng lặp while b != 0: a, b = b, a % b.", starter: "num1 = int(input())\nnum2 = int(input())\n", solution: "def gcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n\nnum1 = int(input())\nnum2 = int(input())\nprint(f'Ước số chung lớn nhất của {num1} và {num2} là: {gcd(num1, num2)}')", tests: [{ input: "12\n18", expected: "Ước số chung lớn nhất của 12 và 18 là: 6" }, { input: "48\n18", expected: "Ước số chung lớn nhất của 48 và 18 là: 6" }, { input: "7\n5", expected: "Ước số chung lớn nhất của 7 và 5 là: 1" }] }
+    ];
+
+    const API_URL = "http://127.0.0.1:8001/run";
+    const STORAGE_KEY = "py300_problems_v300";
+let problems = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || window.ALL_300_PROBLEMS || DEFAULT_PROBLEMS;
+    let solved = JSON.parse(localStorage.getItem("py300_solved") || "{}");
+    let currentId = problems[0].id;
+
+    const editor = document.getElementById("code-editor");
+    const lineNumbers = document.getElementById("line-numbers");
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(problems));
+      localStorage.setItem("py300_solved", JSON.stringify(solved));
+    }
+
+    function updateLineNumbers() {
+      const count = editor.value.split("\n").length;
+      lineNumbers.textContent = Array.from({ length: count }, (_, i) => i + 1).join("\n");
+    }
+
+    editor.addEventListener("input", () => {
+      updateLineNumbers();
+      localStorage.setItem("py300_draft_" + currentId, editor.value);
+    });
+    editor.addEventListener("scroll", () => {
+      lineNumbers.scrollTop = editor.scrollTop;
+    });
+
+    // Smart Auto-Indent
+    editor.addEventListener("keydown", (e) => {
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const val = editor.value;
+
+      if (e.key === "Tab") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+          if (val.slice(lineStart, lineStart + 4) === "    ") {
+            editor.value = val.slice(0, lineStart) + val.slice(lineStart + 4);
+            editor.selectionStart = editor.selectionEnd = Math.max(lineStart, start - 4);
+          }
+        } else {
+          editor.value = val.slice(0, start) + "    " + val.slice(end);
+          editor.selectionStart = editor.selectionEnd = start + 4;
+        }
+        updateLineNumbers();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+        const currentLine = val.slice(lineStart, start);
+        const match = currentLine.match(/^(\s*)/);
+        let indent = match ? match[1] : "";
+        if (currentLine.trimEnd().endsWith(":")) {
+          indent += "    ";
+        }
+        editor.value = val.slice(0, start) + "\n" + indent + val.slice(end);
+        editor.selectionStart = editor.selectionEnd = start + 1 + indent.length;
+        updateLineNumbers();
+      } else if (e.key === "Backspace" && start === end) {
+        const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+        const before = val.slice(lineStart, start);
+        if (before.length >= 4 && /^\s+$/.test(before) && before.length % 4 === 0) {
+          e.preventDefault();
+          editor.value = val.slice(0, start - 4) + val.slice(end);
+          editor.selectionStart = editor.selectionEnd = start - 4;
+          updateLineNumbers();
+        }
+      }
+    });
+
+    function getCurrentProblem() {
+      return problems.find(p => p.id === currentId) || problems[0];
+    }
+
+    function renderProblemList() {
+      const q = document.getElementById("search-input").value.toLowerCase();
+      const list = document.getElementById("problem-list");
+      list.innerHTML = "";
+      problems.filter(p => p.title.toLowerCase().includes(q) || p.level.toLowerCase().includes(q)).forEach(p => {
+        const div = document.createElement("div");
+        div.className = "problem-item" + (p.id === currentId ? " active" : "");
+        div.onclick = () => selectProblem(p.id);
+        div.innerHTML = `<div class="problem-meta"><span class="problem-title">${p.id}. ${p.title}</span><span class="problem-level">${p.level}</span></div><span>${solved[p.id] ? "⭐" : ""}</span>`;
+        list.appendChild(div);
+      });
+    }
+
+    function selectProblem(id) {
+      currentId = id;
+      const p = getCurrentProblem();
+      document.getElementById("prob-title").textContent = `${p.id}. ${p.title}`;
+      document.getElementById("prob-level").textContent = p.level;
+      document.getElementById("prob-desc").textContent = p.desc;
+      document.getElementById("hint-box").textContent = p.hint || "Chưa có gợi ý.";
+      document.getElementById("sol-code").textContent = p.solution || "";
+      document.getElementById("hint-box").style.display = "none";
+      document.getElementById("sol-box").style.display = "none";
+      const draft = localStorage.getItem("py300_draft_" + p.id);
+      editor.value = draft !== null ? draft : (p.starter || "");
+      updateLineNumbers();
+      renderTestTable(p.tests, []);
+      document.getElementById("tc-summary").textContent = "";
+      renderProblemList();
+    }
+
+    function resetCode() {
+      const p = getCurrentProblem();
+      editor.value = p.starter || "";
+      localStorage.removeItem("py300_draft_" + p.id);
+      updateLineNumbers();
+    }
+
+    function toggleBox(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function normalizeText(s) {
+      let out = (s || "").replace(/\r\n/g, "\n");
+      if (document.getElementById("opt-trim").checked) {
+        out = out.split("\n").map(line => line.trimEnd()).join("\n").trim();
+      }
+      if (document.getElementById("opt-case").checked) {
+        out = out.toLowerCase();
+      }
+      return out;
+    }
+
+    function renderTestTable(tests, results) {
+      const tbody = document.getElementById("tc-tbody");
+      tbody.innerHTML = "";
+      tests.forEach((tc, i) => {
+        const res = results[i];
+        const tr = document.createElement("tr");
+        if (res) tr.className = res.pass ? "tc-pass" : "tc-fail";
+        tr.innerHTML = `
+          <td><pre class="tc-pre">${escapeHtml(tc.input)}</pre></td>
+          <td><pre class="tc-pre">${escapeHtml(tc.expected)}</pre></td>
+          <td><pre class="tc-pre">${res ? escapeHtml(res.actual) : "-"}</pre></td>
+          <td><b>${res ? (res.pass ? "✅ Đúng" : "❌ Sai") : "..."}</b></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    let pyodideReadyPromise = null;
+
+async function initPyodide() {
+  if (!pyodideReadyPromise) {
+    pyodideReadyPromise = (async () => {
+      const py = await loadPyodide();
+      return py;
+    })();
+  }
+  return pyodideReadyPromise;
+}
+
+async function runLocalPython(code, stdinData = "") {
+  const py = await initPyodide();
+  let stdout = "";
+  let stderr = "";
+
+  // Chuyển hướng stdout & stderr để bắt kết quả in ra
+  py.setStdout({ batched: (msg) => { stdout += msg + "\n"; } });
+  py.setStderr({ batched: (msg) => { stderr += msg + "\n"; } });
+
+  // Hỗ trợ input() giống hệt Python thật (in luôn cả dòng prompt nhắc nhở)
+  const lines = String(stdinData || "").split(/\r?\n/);
+  let idx = 0;
+
+  py.globals.set("__js_input_lines", lines);
+  py.globals.set("__js_get_input", (promptText) => {
+    if (promptText !== undefined && promptText !== null && String(promptText).length > 0) {
+      stdout += String(promptText);
+    }
+    const val = idx < lines.length ? lines[idx] : "";
+    idx++;
+    return val;
+  });
+
+  try {
+    await py.runPythonAsync(`
+import builtins
+def _custom_input(prompt=""):
+    return __js_get_input(prompt)
+builtins.input = _custom_input
+`);
+    await py.runPythonAsync(code);
+  } catch (err) {
+    stderr += err.message || String(err);
+  }
+
+  // Xóa 1 dấu xuống dòng thừa cuối cùng nếu có
+  if (stdout.endsWith("\n")) stdout = stdout.slice(0, -1);
+
+  return {
+    stdout: stdout,
+    stderr: stderr,
+    python_version: "Pyodide (Trình duyệt)"
+  };
+}
+
+async function checkServer() {
+  const pill = document.getElementById("server-status");
+  pill.className = "status-pill";
+  pill.textContent = "Đang tải Python...";
+  try {
+    await initPyodide();
+    pill.className = "status-pill ok";
+    pill.textContent = "Đã sẵn sàng Python (Trình duyệt)";
+  } catch (e) {
+    pill.className = "status-pill err";
+    pill.textContent = "Không tải được Python";
+  }
+}
+
+    async function runOnce() {
+      const out = document.getElementById("stdout-output");
+      out.textContent = "Đang chạy...";
+      const t0 = performance.now();
+      try {
+        const res = await runLocalPython(editor.value, document.getElementById("stdin-input").value);
+        const dt = (performance.now() - t0).toFixed(0);
+        document.getElementById("run-time").textContent = `${dt} ms`;
+        if (res.stderr) {
+          out.style.color = "#f87171";
+          out.textContent = res.stderr;
+        } else {
+          out.style.color = "#4ade80";
+          out.textContent = res.stdout || "(Không có dữ liệu in ra)";
+        }
+      } catch (e) {
+        out.style.color = "#f87171";
+        out.textContent = "Không kết nối được python_server.py (cổng 8001)!";
+      }
+    }
+
+    async function runTests() {
+      const p = getCurrentProblem();
+      const summary = document.getElementById("tc-summary");
+      summary.textContent = "Đang chấm bài...";
+      const results = [];
+      let passed = 0;
+
+      for (const tc of p.tests) {
+        try {
+          const res = await runLocalPython(editor.value, tc.input);
+          const actual = res.stderr ? ("Lỗi:\n" + res.stderr) : (res.stdout || "");
+          const isPass = !res.stderr && normalizeText(actual) === normalizeText(tc.expected);
+          if (isPass) passed++;
+          results.push({ actual, pass: isPass });
+        } catch (e) {
+          results.push({ actual: "Lỗi kết nối server (8001)", pass: false });
+        }
+      }
+
+      renderTestTable(p.tests, results);
+      if (passed === p.tests.length) {
+        summary.style.color = "#16a34a";
+        summary.textContent = `🎉 Chúc mừng! Đạt ${passed}/${p.tests.length} test cases.`;
+        solved[p.id] = true;
+        saveData();
+        renderProblemList();
+      } else {
+        summary.style.color = "#dc2626";
+        summary.textContent = `Đạt ${passed}/${p.tests.length} test cases. Hãy kiểm tra lại code nhé!`;
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function openEditTC() {
+      const p = getCurrentProblem();
+      const container = document.getElementById("tc-edit-container");
+      container.innerHTML = "";
+      p.tests.forEach(tc => addEditTCRow(tc.input, tc.expected));
+      openModal("modal-tc");
+    }
+
+    function addEditTCRow(inp, exp) {
+      const container = document.getElementById("tc-edit-container");
+      const row = document.createElement("div");
+      row.className = "tc-edit-row";
+      row.innerHTML = `
+        <textarea class="edit-inp" rows="2" placeholder="Input">${escapeHtml(inp)}</textarea>
+        <textarea class="edit-exp" rows="2" placeholder="Expected Output">${escapeHtml(exp)}</textarea>
+        <button onclick="this.parentElement.remove()">🗑️</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function saveEditTC() {
+      const p = getCurrentProblem();
+      const rows = document.querySelectorAll(".tc-edit-row");
+      const newTests = [];
+      rows.forEach(r => {
+        newTests.push({
+          input: r.querySelector(".edit-inp").value,
+          expected: r.querySelector(".edit-exp").value
+        });
+      });
+      p.tests = newTests.length ? newTests : [{ input: "", expected: "" }];
+      saveData();
+      renderTestTable(p.tests, []);
+      closeModal("modal-tc");
+    }
+
+    function saveNewProblem() {
+      const title = document.getElementById("new-title").value.trim();
+      if (!title) return alert("Vui lòng nhập tên bài tập!");
+      const newId = Math.max(0, ...problems.map(p => p.id)) + 1;
+      problems.push({
+        id: newId,
+        title,
+        level: document.getElementById("new-level").value.trim() || "Tự thêm",
+        desc: document.getElementById("new-desc").value.trim(),
+        hint: document.getElementById("new-hint").value.trim(),
+        starter: "",
+        solution: document.getElementById("new-sol").value,
+        tests: [{ input: "", expected: "" }]
+      });
+      saveData();
+      closeModal("modal-add");
+      selectProblem(newId);
+    }
+
+    selectProblem(currentId);
+    checkServer();
+
+  </script>
+</body>
+</html>
